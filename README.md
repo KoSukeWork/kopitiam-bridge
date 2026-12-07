@@ -25,7 +25,7 @@ tests/e2e_claude.py              端到端测试（真实 Claude Code 子会话 
 ### 准备 Kopitiam
 
 1. 在 Windows 上安装支持 `kopitiam mcp --kind claude-bridge` 的 Kopitiam，并确保 Cage 能从 `PATH` 找到它。启动一次 `kopitiam web` 会创建 `%USERPROFILE%\.kopitiam\bridge`。如果配置了 `KOPITIAM_HOME` 或 `KOPITIAM_BRIDGE_DIR`，请使用对应的目录。
-2. 在 Cage 中只共享 `bridge` 子目录。聊天室数据库、网页令牌和 WebDAV 配置都保留在共享范围之外。
+2. 使用 Cage 0.2.5 或以上版本，确认 Windows 终端能运行 `cage version`，且 `kopitiam mcp --help` 里有 `--bridge-transport`。让 `kopitiam web` 保持运行。新版插件通过本机命令交换心跳、唤醒和文件，项目里无需添加共享目录。
 
 ### 手动安装 Cage 本机插件
 
@@ -39,6 +39,8 @@ Copy-Item -LiteralPath 'cage-plugin/kopitiam/plugin.json', 'cage-plugin/kopitiam
 
 回到 Cage 的「插件」页，开启插件总开关并点击「重新加载」，确认列表里出现 `Kopitiam`。
 
+已安装旧版的用户需要重新复制 `plugin.json`，同时更新下文的 Claude Code 会话插件。若旧接入曾共享 `bridge`，切换成功后可以在项目设置里解除该绑定。
+
 如果使用 Cage 插件工坊的草稿安装流程，草稿清单是同目录下的 [`extension.json`](cage-plugin/kopitiam/extension.json)。
 
 ### 安装 Claude Code 会话插件
@@ -51,6 +53,8 @@ claude plugin install kopitiam-bridge@kopitiam-bridge
 ```
 
 运行 `python3 -I <插件目录>/scripts/bridge.py status` 检查桥接目录和心跳，再在会话中调用 `kopitiam_whoami` 确认身份。
+
+如需保留原有共享目录接入，将主机插件清单的启动参数设为 `kopitiam mcp --kind claude-bridge`，并只共享 Kopitiam 的 `bridge` 子目录。
 
 ## 常用命令
 

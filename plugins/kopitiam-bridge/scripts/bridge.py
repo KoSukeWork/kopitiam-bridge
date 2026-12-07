@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import errno
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -42,6 +43,7 @@ HEARTBEAT_EVERY = 5.0       # 心跳刷新间隔（秒）
 RESCAN_EVERY = 10.0         # 重新找桥接目录的间隔（秒）
 CLEANUP_EVERY = 600.0       # 清理 outbox/、transcripts/ 的间隔（秒）
 OUTBOX_TTL = 24 * 3600      # outbox/、transcripts/ 里的东西留一天
+RECEIVED_TTL = 30 * 86400   # 本地收到的附件和导出副本保留 30 天
 TAKEN_KEEP = 20             # sessions 文件里 wake_taken 最多列几个
 INSTRUCTIONS_MAX = 8 * 1024
 LOG_MAX = 256 * 1024
@@ -201,6 +203,8 @@ class Bridge:
 
     def win_of(self, p: Path) -> str:
         rel = os.path.relpath(p, self.local)
+        if not self.win:
+            return f"bridge:{rel}"
         return self.win + "\\" + rel.replace("/", "\\")
 
     def instructions(self) -> str:
@@ -224,6 +228,15 @@ def _bridge_candidates(table):
 
 def find_bridge(table=None) -> tuple[Bridge | None, str]:
     """返回 (桥接目录, 找不到时的原因)。"""
+    local = state_root() / "relay"
+    meta_p = local / "kopitiam.json"
+    try:
+        if time.time() - meta_p.stat().st_mtime < 20:
+            meta = read_json(meta_p, retries=0)
+            if isinstance(meta, dict) and meta.get("protocol") == PROTOCOL:
+                return Bridge(str(local), "", meta), ""
+    except OSError:
+        pass
     table = mounts() if table is None else table
     seen = set()
     reason = "没有找到共享的桥接目录"
@@ -372,7 +385,7 @@ def session_payload(iid: str, bridge: Bridge) -> dict:
         "session_id": info.get("session_id"),
         "client": "claude-code",
         "client_version": info.get("client_version"),
-        "project_dir": local_to_win(proj_local) if proj_local else None,
+        "project_dir": local_to_win(proj_local) if proj_local and bridge.win else None,
         "project_name": os.path.basename(proj_local.rstrip("/")) or "root",
         "started_at": info.get("started_at"),
         "heartbeat_at": None,  # 写之前填
@@ -430,15 +443,18 @@ def relay_wakes(iid: str, bridge: Bridge) -> bool:
 
 
 def cleanup_old(bridge: Bridge) -> None:
-    cutoff = time.time() - OUTBOX_TTL
-    for sub in ("outbox", "transcripts"):
+    now = time.time()
+    folders = {"outbox": OUTBOX_TTL, "transcripts": OUTBOX_TTL}
+    if not bridge.win:
+        folders.update(files=RECEIVED_TTL, exports=RECEIVED_TTL, wake=OUTBOX_TTL)
+    for sub, ttl in folders.items():
         try:
             entries = list((bridge.local / sub).iterdir())
         except OSError:
             continue
         for e in entries:
             try:
-                if e.stat().st_mtime < cutoff:
+                if e.stat().st_mtime < now - ttl:
                     shutil.rmtree(e) if e.is_dir() else e.unlink()
             except OSError:
                 pass
@@ -452,6 +468,8 @@ def retire(iid: str, bridge: Bridge | None) -> None:
         except OSError:
             pass
         shutil.rmtree(bridge.local / "transcripts" / iid, ignore_errors=True)
+        if not bridge.win:
+            shutil.rmtree(bridge.local / "wake" / iid, ignore_errors=True)
     shutil.rmtree(state_dir(iid), ignore_errors=True)
 
 
@@ -612,9 +630,11 @@ def hook_pre_tool(data: dict) -> tuple[str, int, str]:
             "v": PROTOCOL,
             "iid": iid,
             "session_id": data.get("session_id"),
-            "project_dir": local_to_win(proj, table),
+            "project_dir": local_to_win(proj, table) if bridge.win else None,
             "project_name": os.path.basename(proj.rstrip("/")) or "root",
         }
+        if not bridge.win:
+            args["caller"]["project_key"] = hashlib.sha256(os.path.normpath(proj).encode()).hexdigest()
     else:
         args.pop("caller", None)  # 没有桥接时不能让模型自己填身份
 

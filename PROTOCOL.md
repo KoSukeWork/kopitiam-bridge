@@ -24,6 +24,12 @@ Cage 里的 Claude Code 跑在一台 Debian 虚拟机里（下文叫“环境”
 
 ## 1. 总体结构
 
+新版 Cage 本机插件使用 `--bridge-transport cage`。Windows 上的 MCP 进程通过一条 `cage run --workdir /` 的标准输入输出连接维护环境内的本地桥接缓存。宿主侧仍向本地 `bridge` 目录写唤醒请求，连接会同步这些请求、会话心跳、用户事件和回执。Claude Code 的 FileChanged hook 继续从环境内的信号文件接收唤醒。
+
+在这个模式中，环境插件用 `bridge:outbox/...` 和 `bridge:transcripts/...` 提交文件引用，Windows 侧按需读取文件内容。收到的附件与导出副本写入环境内缓存，工具返回环境可打开的路径。会话心跳同步时保留其相对时间，失联后按原来的 20 秒超时处理。模型调用仍使用同一组 Kopitiam 工具。
+
+以下文件交换示意描述共享目录模式；两种模式使用相同的心跳、唤醒和事件记录格式。
+
 ```
 Windows（Kopitiam 一侧）                              环境（Claude 一侧）
 
@@ -344,9 +350,9 @@ kopitiam mcp --kind claude-bridge
 ## 7. 用户只需做一次的配置
 
 1. 更新 Kopitiam，启动一次 `kopitiam web`，它会创建 `bridge` 目录。
-2. 在 Cage 里把 `%USERPROFILE%\.kopitiam\bridge` 加为共享文件夹。只共享这个子目录，`chat.db`、网页 token 和 `webdav.json` 都不会进入环境。
-3. 按 [README 的手动安装步骤](README.md#手动安装-cage-本机插件)复制 `plugin.json` 和 `icon.svg` 并重新加载插件。在插件详情页的“授权与权限”里可以选择“始终允许”。
-4. 安装环境里的 `kopitiam-bridge`（由 Claude 来装），然后重开 Claude Code。
+2. 按 [README 的手动安装步骤](README.md#手动安装-cage-本机插件)复制 `plugin.json` 和 `icon.svg` 并重新加载插件。在插件详情页的“授权与权限”里可以选择“始终允许”。
+3. 从终端安装环境里的 `kopitiam-bridge`，然后重开 Claude Code。
+4. 如选用不带 `--bridge-transport cage` 的旧接入方式，在 Cage 里只共享 `%USERPROFILE%\.kopitiam\bridge` 子目录。
 
 ## 8. 验收用例
 

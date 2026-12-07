@@ -1,7 +1,7 @@
 {
   "name": "kopitiam",
   "displayName": "Kopitiam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Joins the local multi-agent chat room on this computer to send and read messages and files.",
   "icon": "icon.svg",
   "target": "local",
@@ -12,7 +12,7 @@
     "mcpServers": [
       {
         "id": "main",
-        "command": ["kopitiam", "mcp", "--kind", "claude-bridge"]
+        "command": ["kopitiam", "mcp", "--kind", "claude-bridge", "--bridge-transport", "cage"]
       }
     ]
   }
