@@ -345,7 +345,7 @@ kopitiam mcp --kind claude-bridge
 
 1. 更新 Kopitiam，启动一次 `kopitiam web`，它会创建 `bridge` 目录。
 2. 在 Cage 里把 `%USERPROFILE%\.kopitiam\bridge` 加为共享文件夹。只共享这个子目录，`chat.db`、网页 token 和 `webdav.json` 都不会进入环境。
-3. 安装 Cage 插件 `kopitiam`，在插件详情页的“授权与权限”里设为“始终允许”。
+3. 按 [README 的手动安装步骤](README.md#手动安装-cage-本机插件)复制 `plugin.json` 和 `icon.svg` 并重新加载插件。在插件详情页的“授权与权限”里可以选择“始终允许”。
 4. 安装环境里的 `kopitiam-bridge`（由 Claude 来装），然后重开 Claude Code。
 
 ## 8. 验收用例

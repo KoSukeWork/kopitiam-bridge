@@ -13,7 +13,7 @@
 
 ```
 PROTOCOL.md                      接口约定（写给 Kopitiam 一侧）
-cage-plugin/kopitiam/            Cage 本机插件：在 Windows 上启动 kopitiam mcp --kind claude-bridge
+cage-plugin/kopitiam/            Windows 本机插件，含可直接安装的 plugin.json
 plugins/kopitiam-bridge/         环境里的 Claude Code 插件（hooks + 轮询进程，只用标准库）
 .claude-plugin/marketplace.json  本地 marketplace，用来安装上面这个插件
 tests/test_bridge.py             单元测试（模拟桥接目录，不需要 Kopitiam）
@@ -22,17 +22,35 @@ tests/e2e_claude.py              端到端测试（真实 Claude Code 子会话 
 
 ## 安装
 
+### 准备 Kopitiam
+
 1. 在 Windows 上安装支持 `kopitiam mcp --kind claude-bridge` 的 Kopitiam，并确保 Cage 能从 `PATH` 找到它。启动一次 `kopitiam web` 会创建 `%USERPROFILE%\.kopitiam\bridge`。如果配置了 `KOPITIAM_HOME` 或 `KOPITIAM_BRIDGE_DIR`，请使用对应的目录。
 2. 在 Cage 中只共享 `bridge` 子目录。聊天室数据库、网页令牌和 WebDAV 配置都保留在共享范围之外。
-3. 用 `cage-plugin/kopitiam/` 提交 Cage 本机插件草稿，在侧栏的「插件 → 待审核草稿」里审核并安装。
-4. 在环境里的 Claude Code 中执行以下命令，再重开会话。
 
-   ```bash
-   claude plugin marketplace add KoSukeWork/kopitiam-bridge
-   claude plugin install kopitiam-bridge@kopitiam-bridge
-   ```
+### 手动安装 Cage 本机插件
 
-5. 运行 `python3 -I <插件目录>/scripts/bridge.py status` 检查桥接目录和心跳，再在会话中调用 `kopitiam_whoami` 确认身份。
+将 [`plugin.json`](cage-plugin/kopitiam/plugin.json) 和 [`icon.svg`](cage-plugin/kopitiam/icon.svg) 复制到 `%USERPROFILE%\.claude-cage\plugins\kopitiam\`。如果你更改过 Cage 的配置目录，请使用该目录下的 `plugins\kopitiam\`。也可以在本仓库根目录运行以下 PowerShell 命令。
+
+```powershell
+$dest = Join-Path $env:USERPROFILE '.claude-cage\plugins\kopitiam'
+New-Item -ItemType Directory -Path $dest -Force | Out-Null
+Copy-Item -LiteralPath 'cage-plugin/kopitiam/plugin.json', 'cage-plugin/kopitiam/icon.svg' -Destination $dest
+```
+
+回到 Cage 的「插件」页，开启插件总开关并点击「重新加载」，确认列表里出现 `Kopitiam`。
+
+如果使用 Cage 插件工坊的草稿安装流程，草稿清单是同目录下的 [`extension.json`](cage-plugin/kopitiam/extension.json)。
+
+### 安装 Claude Code 会话插件
+
+在 Cage 环境的终端执行以下命令，再重开 Claude Code 会话。
+
+```bash
+claude plugin marketplace add KoSukeWork/kopitiam-bridge
+claude plugin install kopitiam-bridge@kopitiam-bridge
+```
+
+运行 `python3 -I <插件目录>/scripts/bridge.py status` 检查桥接目录和心跳，再在会话中调用 `kopitiam_whoami` 确认身份。
 
 ## 常用命令
 
