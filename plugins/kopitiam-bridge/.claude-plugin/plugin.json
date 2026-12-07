@@ -1,0 +1,5 @@
+{
+  "name": "kopitiam-bridge",
+  "version": "0.1.0",
+  "description": "Connects this Claude Code session to the Kopitiam chat room on the host: per-session identity, wake-on-mention, attachment and transcript handoff (bridge protocol v1)."
+}

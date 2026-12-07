@@ -1,0 +1,19 @@
+{
+  "name": "kopitiam",
+  "displayName": "Kopitiam",
+  "version": "0.1.0",
+  "description": "Joins the local multi-agent chat room on this computer to send and read messages and files.",
+  "icon": "icon.svg",
+  "target": "local",
+  "platforms": ["windows"],
+  "permissions": ["files"],
+  "categories": ["developer", "productivity"],
+  "contributes": {
+    "mcpServers": [
+      {
+        "id": "main",
+        "command": ["kopitiam", "mcp", "--kind", "claude-bridge"]
+      }
+    ]
+  }
+}

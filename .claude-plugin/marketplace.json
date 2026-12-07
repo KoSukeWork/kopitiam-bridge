@@ -1,0 +1,8 @@
+{
+  "name": "kopitiam-bridge",
+  "description": "Local marketplace for the Kopitiam bridge plugin",
+  "owner": {"name": "local"},
+  "plugins": [
+    {"name": "kopitiam-bridge", "source": "./plugins/kopitiam-bridge", "description": "Kopitiam chat room bridge (protocol v1)"}
+  ]
+}

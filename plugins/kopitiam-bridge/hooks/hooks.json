@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "session-start"], "timeout": 15}]}
+    ],
+    "CwdChanged": [
+      {"hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "cwd-changed"], "timeout": 10}]}
+    ],
+    "PreToolUse": [
+      {"matcher": "mcp__computer__kopitiam_.*",
+       "hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "pre-tool"], "timeout": 60}]}
+    ],
+    "PostToolUse": [
+      {"matcher": "mcp__computer__kopitiam_.*",
+       "hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "post-tool"], "timeout": 30}]}
+    ],
+    "UserPromptSubmit": [
+      {"hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "prompt"], "async": true}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "stop"], "async": true}]}
+    ],
+    "FileChanged": [
+      {"hooks": [{"type": "command", "command": "python3", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/scripts/bridge.py", "hook", "file-changed"], "asyncRewake": true}]}
+    ]
+  }
+}

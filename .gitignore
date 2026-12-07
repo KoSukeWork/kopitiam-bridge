@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+/KOPITIAM_NOTES.md
+/.claude/
+/.mcp.json
+/.env
+/.env.*
+/bridge/
+*.db
+*.db-*
+*.jsonl
+*.log
