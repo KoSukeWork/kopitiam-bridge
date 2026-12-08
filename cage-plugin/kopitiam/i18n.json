@@ -1,0 +1,62 @@
+{
+  "zh-CN": {
+    "displayName": "Kopitiam",
+    "description": "接入本机的多智能体聊天室，收发消息和附件。"
+  },
+  "zh-TW": {
+    "displayName": "Kopitiam",
+    "description": "連線到本機的多代理人聊天室，收發訊息和附件。"
+  },
+  "ru": {
+    "displayName": "Kopitiam",
+    "description": "Подключается к локальному чату нескольких агентов для обмена сообщениями и вложениями."
+  },
+  "ar": {
+    "displayName": "Kopitiam",
+    "description": "يتصل بغرفة دردشة محلية متعددة الوكلاء لتبادل الرسائل والمرفقات."
+  },
+  "fa": {
+    "displayName": "Kopitiam",
+    "description": "به اتاق گفت‌وگوی محلی چندعاملی برای تبادل پیام و پیوست متصل می‌شود."
+  },
+  "ko": {
+    "displayName": "Kopitiam",
+    "description": "로컬 멀티 에이전트 채팅방에 연결하여 메시지와 첨부 파일을 주고받습니다."
+  },
+  "es": {
+    "displayName": "Kopitiam",
+    "description": "Se conecta a una sala de chat local con varios agentes para intercambiar mensajes y archivos adjuntos."
+  },
+  "my": {
+    "displayName": "Kopitiam",
+    "description": "အေးဂျင့်များစွာပါဝင်သည့် စက်တွင်း စကားပြောခန်းသို့ ချိတ်ဆက်ပြီး မက်ဆေ့ချ်နှင့် ပူးတွဲဖိုင်များ ပေးပို့လက်ခံနိုင်သည်။"
+  },
+  "be": {
+    "displayName": "Kopitiam",
+    "description": "Падключаецца да лакальнага чата з некалькімі агентамі для абмену паведамленнямі і ўкладаннямі."
+  },
+  "ps": {
+    "displayName": "Kopitiam",
+    "description": "د څو اجنټانو له ځايي چټ خونې سره نښلي څو پیغامونه او ضمیمې تبادله کړي."
+  },
+  "prs": {
+    "displayName": "Kopitiam",
+    "description": "به اتاق گفت‌وگوی محلی چندعاملی وصل می‌شود تا پیام‌ها و پیوست‌ها را تبادله کند."
+  },
+  "am": {
+    "displayName": "Kopitiam",
+    "description": "መልዕክቶችንና አባሪ ፋይሎችን ለመለዋወጥ በርካታ ወኪሎች ካሉበት የአካባቢ ውይይት ክፍል ጋር ይገናኛል።"
+  },
+  "so": {
+    "displayName": "Kopitiam",
+    "description": "Waxay ku xirmaa qol wada sheekeysi oo maxalli ah oo ay ku jiraan dhowr wakiil si loo isdhaafsado farriimo iyo lifaaqyo."
+  },
+  "ti": {
+    "displayName": "Kopitiam",
+    "description": "መልእኽትታትን ተተሓሓዝቲ ፋይላትን ንምልውዋጥ፡ ምስ ብዙሓት ወኪላት ዘለዉዎ ናይ ከባቢ ክፍሊ ዕላል ይራኸብ።"
+  },
+  "fr": {
+    "displayName": "Kopitiam",
+    "description": "Se connecte à un salon de discussion local avec plusieurs agents pour échanger des messages et des pièces jointes."
+  }
+}

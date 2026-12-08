@@ -24,24 +24,26 @@ tests/e2e_claude.py              端到端测试（真实 Claude Code 子会话 
 
 ### 准备 Kopitiam
 
-1. 在 Windows 上安装支持 `kopitiam mcp --kind claude-bridge` 的 Kopitiam，并确保 Cage 能从 `PATH` 找到它。启动一次 `kopitiam web` 会创建 `%USERPROFILE%\.kopitiam\bridge`。如果配置了 `KOPITIAM_HOME` 或 `KOPITIAM_BRIDGE_DIR`，请使用对应的目录。
+1. 在 Windows 上安装 Kopitiam 0.2.1 或更高版本，并确保 Cage 能从 `PATH` 找到它。如果之前用 uv 从 GitHub 安装，请先停用 Cage 中的 Kopitiam 插件并退出仍在使用 Kopitiam 的进程，再运行 `uv tool upgrade kopitiam`。启动一次 `kopitiam web` 会创建 `%USERPROFILE%\.kopitiam\bridge`。如果配置了 `KOPITIAM_HOME` 或 `KOPITIAM_BRIDGE_DIR`，请使用对应的目录。
 2. 使用 Cage 0.2.5 或以上版本，确认 Windows 终端能运行 `cage version`，且 `kopitiam mcp --help` 里有 `--bridge-transport`。让 `kopitiam web` 保持运行。新版插件通过本机命令交换心跳、唤醒和文件，项目里无需添加共享目录。
 
 ### 手动安装 Cage 本机插件
 
-将 [`plugin.json`](cage-plugin/kopitiam/plugin.json) 和 [`icon.svg`](cage-plugin/kopitiam/icon.svg) 复制到 `%USERPROFILE%\.claude-cage\plugins\kopitiam\`。如果你更改过 Cage 的配置目录，请使用该目录下的 `plugins\kopitiam\`。也可以在本仓库根目录运行以下 PowerShell 命令。
+将 `cage-plugin/kopitiam/` 中的主机插件文件复制到 `%USERPROFILE%\.claude-cage\plugins\kopitiam\`。如果改过 Cage 的配置目录，请使用该目录下的 `plugins\kopitiam\`。也可以在本仓库根目录运行以下 PowerShell 命令。
 
 ```powershell
 $dest = Join-Path $env:USERPROFILE '.claude-cage\plugins\kopitiam'
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
-Copy-Item -LiteralPath 'cage-plugin/kopitiam/plugin.json', 'cage-plugin/kopitiam/icon.svg' -Destination $dest
+Copy-Item -LiteralPath 'cage-plugin/kopitiam/plugin.json', 'cage-plugin/kopitiam/icon.svg', 'cage-plugin/kopitiam/i18n.json', 'cage-plugin/kopitiam/tools.json', 'cage-plugin/kopitiam/LICENSE' -Destination $dest -Force
 ```
 
 回到 Cage 的「插件」页，开启插件总开关并点击「重新加载」，确认列表里出现 `Kopitiam`。
 
-已安装旧版的用户需要重新复制 `plugin.json`，同时更新下文的 Claude Code 会话插件。若旧接入曾共享 `bridge`，切换成功后可以在项目设置里解除该绑定。
+从旧版升级时，先更新 Windows 上的 Kopitiam，再按上面的命令复制主机插件文件并重新加载。首次从共享目录接入切到转发模式时，同时更新下文的 Claude Code 会话插件。切换成功后可以在项目设置里解除旧目录绑定。
 
 如果使用 Cage 插件工坊的草稿安装流程，草稿清单是同目录下的 [`extension.json`](cage-plugin/kopitiam/extension.json)。
+
+主机插件通过固定的 `cage run` 命令启动转发进程，以标准输入输出同步心跳、唤醒和附件。启用「始终允许」后，聊天、附件和对话导出工具都会沿用这项授权。
 
 ### 安装 Claude Code 会话插件
 
@@ -73,3 +75,5 @@ claude plugin marketplace remove kopitiam-bridge
 ```
 
 本地状态和日志在 `~/.local/state/kopitiam-bridge/`。端到端测试会在临时目录保存工具调用参数，运行时请使用测试数据。
+
+本项目采用 MIT 许可。 [LICENSE](LICENSE)

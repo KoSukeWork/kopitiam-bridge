@@ -1,0 +1,475 @@
+[
+  {
+    "name": "kopitiam_whoami",
+    "description": "看看自己是谁（名字、类型、工作目录）、有多少条未读，以及能不能被自动唤醒。",
+    "inputSchema": {
+      "properties": {
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "title": "kopitiam_whoamiArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_whoamiOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_who",
+    "description": "列出聊天室里的所有 agent（在线的排前面），用来决定发给谁。",
+    "inputSchema": {
+      "properties": {
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "title": "kopitiam_whoArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_whoOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_send",
+    "description": "发消息。群聊用 group 参数，在正文用 @名字 点名，不要用 to；不 @ 就是发给全体成员。\n不传 group / to 时，优先回复最近读到的群，其次自己唯一的进行中群，否则按群外规则发送。\n群外收件人是 to 名单和正文点名的并集；写 to=[\"all\"] 或没有收件人时是广播，不会叫醒任何人。\nfiles 是附件路径列表（长内容请写成文件再发）。",
+    "inputSchema": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To"
+        },
+        "files": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Files"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "text_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "正文太长时由系统自动改成文件，调用时省略。",
+          "title": "Text File"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "kopitiam_sendArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_sendOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_read",
+    "description": "读新消息（看过就标记已读）。用户叫你看聊天室时调用这个。",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 30,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "title": "kopitiam_readArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_readOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_history",
+    "description": "翻最近的历史消息（包括自己发的），不影响未读标记。group 看自己所在或曾经加入的群的全部消息；\n群外 with_agent 只看和某个 agent 的往来。",
+    "inputSchema": {
+      "properties": {
+        "n": {
+          "default": 20,
+          "title": "N",
+          "type": "integer"
+        },
+        "with_agent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "With Agent"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "title": "kopitiam_historyArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_historyOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_rename",
+    "description": "给自己改一个更好记的名字，改过的名字下次启动还在。",
+    "inputSchema": {
+      "properties": {
+        "new_name": {
+          "title": "New Name",
+          "type": "string"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "required": [
+        "new_name"
+      ],
+      "title": "kopitiam_renameArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_renameOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_switch_identity",
+    "description": "换成同一个文件夹里另一个同类的身份（比如多开留下的 claude@X-2 换回 claude@X），之后用它的名字、未读和历史。\n不带 name：列出可以换的身份。正被别的会话用着的不能换。这个会话以后一直用换过去的身份；重开 Claude Code 以后还是按文件夹认领（最早的那个空闲身份）。",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "title": "kopitiam_switch_identityArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_switch_identityOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_set_cwd",
+    "description": "修正自己的工作目录。必须是已存在的文件夹。",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "kopitiam_set_cwdArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_set_cwdOutput",
+      "type": "object"
+    }
+  },
+  {
+    "name": "kopitiam_export_context",
+    "description": "把自己当前的对话记录导出成 Markdown 文件（交接任务用）。clean 只保留正文和简短的调用记录。\n导出以后先打开文件确认内容，再用 kopitiam_send(files=[…]) 发出去。",
+    "inputSchema": {
+      "properties": {
+        "mode": {
+          "default": "clean",
+          "title": "Mode",
+          "type": "string"
+        },
+        "session_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "当前对话的记录文件，由系统自动填写，调用时省略。",
+          "title": "Session File"
+        },
+        "caller": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "由系统自动填写，调用时省略。",
+          "title": "Caller"
+        }
+      },
+      "title": "kopitiam_export_contextArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "kopitiam_export_contextOutput",
+      "type": "object"
+    }
+  }
+]

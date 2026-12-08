@@ -44,22 +44,22 @@ kopitiam mcp --kind claude-bridge  ◄── 工具调用（经 computer MCP，�
 （由 Cage 本机插件启动）
 ```
 
-两边之间只有两条通道：
+两种模式都通过 MCP 调用聊天工具。唤醒、心跳、事件和文件则由本地转发进程或共享目录交换，取决于所选模式。
 
 - **工具调用**（环境 → Windows）：所有聊天操作都走这条。环境里的 PreToolUse hook 会在每次调用的参数里写入 `caller`，标明是哪个会话。
-- **桥接目录**（两边都能读写）：用来交换唤醒、心跳、忙闲状态、附件和导出文件。
+- **桥接缓存**：用来交换唤醒、心跳、忙闲状态、附件和导出文件。使用转发进程时两边各自维护缓存，共享目录模式使用同一份文件。
 
 | 部分 | 谁做 | 内容 |
 |---|---|---|
-| Cage 本机插件的清单 | Claude | 启动 `kopitiam mcp --kind claude-bridge` |
+| Cage 本机插件的清单 | Claude | 启动 `kopitiam mcp --kind claude-bridge --bridge-transport cage` |
 | 环境里的 Claude Code 插件（hooks + 轮询进程） | Claude | 写入 caller、转换路径、长正文改成文件、心跳、忙闲、接收唤醒 |
 | MCP 的桥接模式 | **Kopitiam** | 第 4 节 |
 | 检测模块的桥接适配器 | **Kopitiam** | 第 5 节 |
-| 共享桥接目录、给插件设“始终允许” | 用户 | 只需做一次，见第 7 节 |
+| 安装插件、选择授权方式 | 用户 | 见第 7 节。共享目录模式还需配置目录绑定 |
 
 ## 2. 通用约定
 
-1. **路径。** Kopitiam 只读写、只输出 Windows 绝对路径（用反斜杠）。Windows 路径和环境路径之间的转换全部由环境一侧负责，Kopitiam 不需要知道环境里的路径。
+1. **路径。** 共享目录模式下由环境一侧转换 Windows 路径和环境路径。转发模式使用 `bridge:` 文件引用，返回环境可打开的副本路径。
 2. **编码。** 所有文件用 UTF-8，不带 BOM。JSON 用 `ensure_ascii=False` 写出。
 3. **原子写。** 写文件时先在同一目录写一个以 `.` 开头、以 `.tmp` 结尾的临时文件，写完再改成正式文件名。读文件时跳过以 `.` 开头或以 `.tmp` 结尾的文件。
 4. **每个目录只有一个写方**，见第 3 节的表。有些目录由读方在读完后删除文件，这种目录只由写方创建文件、由读方删除文件。
@@ -77,7 +77,7 @@ kopitiam mcp --kind claude-bridge  ◄── 工具调用（经 computer MCP，�
 **位置**是 `<KOPITIAM_HOME>\bridge`，默认是 `%USERPROFILE%\.kopitiam\bridge`。可以用环境变量 `KOPITIAM_BRIDGE_DIR` 改到别处，`kopitiam mcp` 和 `kopitiam web` 都读取这个变量。
 
 - MCP 或网页启动时，由 Kopitiam 创建这个目录和下面固定的子目录。
-- 用户在 Cage 里把这个目录加为共享文件夹。以 Windows 示例用户 `ExampleUser` 为例，挂载路径是 `/c/Users/ExampleUser/.kopitiam/bridge`。
+- 共享目录模式下，在 Cage 中共享这个目录。以 Windows 示例用户 `ExampleUser` 为例，挂载路径是 `/c/Users/ExampleUser/.kopitiam/bridge`。转发模式各自维护本机目录和环境缓存。
 
 ```
 bridge/
@@ -114,7 +114,7 @@ bridge/
 内容是 Kopitiam 现有 `INSTRUCTIONS` 的桥接版，里面的工具名换成带前缀的名字（例如 `kopitiam_read`）。
 
 - 环境一侧在会话开始时，把它原样注入给 Claude。经 `computer` 转发后，MCP 自带的说明多半到不了 Claude，所以要用这种方式补上。
-- 这份文件不经过 Cage 转发，所以不受第 2 节第 8 条禁用词的限制。但不要在里面放密钥。
+- 这份文件会直接作为会话说明提供给 Claude，请遵循第 2 节第 8 条的文案约定，并确保其中没有密钥。
 - 大小不超过 8 KB。
 
 ### 3.3 `sessions/<iid>.json`（环境写）
@@ -325,7 +325,7 @@ kopitiam mcp --kind claude-bridge
 
 ## 6. 环境一侧的行为（由 Claude 实现，供对照）
 
-**Cage 本机插件 `kopitiam`**：清单里只有启动命令 `kopitiam mcp --kind claude-bridge`，声明 `files` 权限，只支持 Windows。
+**Cage 本机插件 `kopitiam`**：启动 `kopitiam mcp --kind claude-bridge --bridge-transport cage`，声明 `files` 权限，只支持 Windows。工具目录由 `tools.json` 描述，运行时使用 Kopitiam 提供的同一组工具。
 
 **Claude Code 插件 `kopitiam-bridge`**：装在 Cage 的默认配置里，所有账号共用，只用 Python 标准库。用到的 hooks：
 
@@ -350,7 +350,7 @@ kopitiam mcp --kind claude-bridge
 ## 7. 用户只需做一次的配置
 
 1. 更新 Kopitiam，启动一次 `kopitiam web`，它会创建 `bridge` 目录。
-2. 按 [README 的手动安装步骤](README.md#手动安装-cage-本机插件)复制 `plugin.json` 和 `icon.svg` 并重新加载插件。在插件详情页的“授权与权限”里可以选择“始终允许”。
+2. 按仓库的手动安装步骤复制主机插件文件并重新加载。选择「始终允许」会授权该插件的全部工具，包括发消息、传附件和导出对话。 [手动安装步骤](README.md#手动安装-cage-本机插件)
 3. 从终端安装环境里的 `kopitiam-bridge`，然后重开 Claude Code。
 4. 如选用不带 `--bridge-transport cage` 的旧接入方式，在 Cage 里只共享 `%USERPROFILE%\.kopitiam\bridge` 子目录。
 
